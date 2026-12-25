@@ -1,24 +1,12 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>受講生専用ページ</title>
+<html lang="ja"><head><meta charset="utf-8"><title>簿財タップ演習</title>
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:1rem;background:light-dark(#fff,#0f1626);color:light-dark(#15181f,#dbe2f0);font:1rem/1.7 "Hiragino Sans","Yu Gothic UI",sans-serif}
-form{width:100%;max-width:22rem;display:grid;gap:.9rem;border-top:4px solid #0b4fe0;padding-top:1.4rem}h1{font-size:1.35rem;margin:0}p{margin:0}label{font-weight:700}
-input,button{font:inherit;min-height:52px;border-radius:8px;width:100%}input{padding:.4rem .8rem;border:1px solid light-dark(#8ea9e6,#4a6096);background:transparent;color:inherit;font-size:1.1rem}
-button{border:0;background:#0b4fe0;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.6}input:focus-visible,button:focus-visible{outline:3px solid light-dark(#0b4fe0,#8fb2ff);outline-offset:2px}#m{color:light-dark(#a8420f,#eba37c);min-height:1.7em}</style></head>
-<body><form id="f" hidden><h1>受講生専用ページ</h1><p>お知らせしたパスワードを入力してください。</p><label for="p">パスワード</label><input id="p" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required><button id="b">開く</button><p id="m" role="alert"></p><p>次回からは、この端末では入力せずに開けます。</p></form>
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:1rem;background:light-dark(#fff,#0f1626);color:light-dark(#15181f,#dbe2f0);font:1rem/1.7 "Hiragino Sans","Yu Gothic UI",sans-serif}button{font:inherit;min-height:48px;padding:.4rem 1.2rem;border:0;border-radius:8px;background:#0b4fe0;color:#fff;font-weight:700}</style></head>
+<body><div><p id="m" role="status">読み込んでいます…</p><button id="b" hidden onclick="location.reload()">もう一度読み込む</button></div>
 <script>
-(async()=>{const K='bozai-key',$=i=>document.getElementById(i),say=t=>{$('f').hidden=false;$('m').textContent=t};
-const get=()=>{try{return localStorage.getItem(K)}catch(e){}},put=v=>{try{v?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}};
+(async()=>{const say=(t,b)=>{document.getElementById('m').textContent=t;document.getElementById('b').hidden=!b};
 if(!window.crypto?.subtle||!window.DecompressionStream)return say(isSecureContext?'お使いのブラウザが古いため開けません。最新版に更新してください。':'https:// で始まるアドレスから開いてください。');
-let d;const load=async()=>{if(d)return d;const r=await fetch('app.bin',{cache:'no-cache'});if(!r.ok)throw 0;return d=new Uint8Array(await r.arrayBuffer())};
-const open=async raw=>{const b=await load(),k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);let z;
-try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},k,b.slice(28))}catch(e){return false}
-const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();put(btoa(String.fromCharCode(...raw)));document.open();document.write(h);document.close();return true};
-const NG='読み込めませんでした。通信状態を確かめて、もう一度お試しください。',s=get();
-if(s)try{if(await open(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))return;put()}catch(e){say(NG)}
-$('f').hidden=false;$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='確認しています…';
-try{const b=await load(),pw=$('p').value.normalize('NFKC').replace(/[\s\-‐ー−]/g,'').toLowerCase(),m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b.slice(0,16),iterations:600000},m,256));
-if(!await open(raw))$('m').textContent='パスワードが違います。もう一度入力してください。'}catch(e){$('m').textContent=NG}
-if($('b'))$('b').disabled=false}})()
+try{localStorage.removeItem('bozai-key')}catch(e){}
+try{const r=await fetch('app.bin',{cache:'no-cache'});if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer()),k=await crypto.subtle.importKey('raw',d.slice(0,32),'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(32,44)},k,d.slice(44));
+const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(h);document.close()}catch(e){say('読み込めませんでした。通信状態を確かめてください。',1)}})()
 </script></body></html>
