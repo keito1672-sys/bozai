@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>先生用ページ｜簿財タップ演習</title>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:only light}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:1rem;background:#0b4fe0;color:#fff;font:1rem/1.7 "Hiragino Sans","Yu Gothic UI",sans-serif}button{font:inherit;min-height:48px;padding:.4rem 1.2rem;border:0;border-radius:8px;background:#fff;color:#0b4fe0;font-weight:700}</style></head>
+<body><div><p id="m" role="status">読み込んでいます…</p><button id="b" hidden onclick="location.reload()">もう一度読み込む</button></div>
+<script>
+(async()=>{const say=(t,b)=>{document.getElementById('m').textContent=t;document.getElementById('b').hidden=!b};
+if(!window.crypto?.subtle||!window.DecompressionStream)return say(isSecureContext?'お使いのブラウザが古いため開けません。最新版に更新してください。':'https:// で始まるアドレスから開いてください。');
+try{localStorage.removeItem('bozai-key')}catch(e){}
+try{const r=await fetch('app.bin',{cache:'no-cache'});if(!r.ok)throw 0;const d=new Uint8Array(await r.arrayBuffer()),k=await crypto.subtle.importKey('raw',d.slice(0,32),'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(32,44)},k,d.slice(44));
+const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(h);document.close()}catch(e){say('読み込めませんでした。通信状態を確かめてください。',1)}})()
+</script></body></html>
